@@ -87,7 +87,14 @@
 - **Fichiers prévus** : ceux que les retours du tour de test désignent
 - **Tests unitaires prévus** : aucun nouveau, sauf si une correction touche à de la logique métier
 - **Étapes ajoutées à la démo** : aucune (stabilisation des étapes existantes)
-- **Bilan** : _à remplir en fin d'itération_
+- **Bilan** :
+  - **Durée de codage réelle** : 0 minute — aucune correction nécessaire. Aucun retour de tour de test n'était disponible (le signal de la version 2 vient d'être envoyé) ; la vérification a porté sur une revue visuelle des trois écrans via Playwright (captures d'écran du tableau de bord, de la base de financeurs et de la fiche FDVA sur le conteneur déployé), `npm test` et `verifier-deployabilite.sh`, tous au vert.
+  - **Critères satisfaits** : `/health` et `/sante` répondent 200 sur 8080 (vérifié localement ; le développeur doit confirmer sur `$URL_PUBLIQUE`). Le critère « corrections republiées » n'a rien à republier faute de retour reçu avant la fin du budget de 90 minutes.
+  - **Reporté** : la revue avec les retours réels de l'équipe (tour de test PM Lab) n'a pas eu lieu dans la fenêtre de 90 minutes ; si l'équipe remonte des bugs après ce signal, ils seront traités dans une itération 4.
+  - **Bloqué par le harnais** : rien.
+  - **Modifications** : aucune (itération de vérification uniquement, pas de fichier touché).
+  - **Déployé** : aucune nouvelle image nécessaire, le déploiement de l'itération 2 reste en place et vérifié.
+  - **Signalé à PM Lab** : version 3 enregistrée (`moteur_avance: false`), pour que l'équipe sache que la stabilisation est faite.
 
 ## À venir (hors des 90 minutes, non détaillé)
 
