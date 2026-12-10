@@ -29,7 +29,22 @@
 - **Fichiers prévus** : `frontend/src/app/page.tsx` (ou nouvelle route persona), un composant Tableau de bord, un fichier de données d'exemple, les couleurs de la charte dans `globals.css`, le logo, `.env.example`, `DEPLOIEMENT.md` (légèrement au-delà de 5, justifié par les deux livrables documentaires propres à l'itération 1)
 - **Tests unitaires prévus** : 1 à 3 Vitest sur la logique du tableau de bord (ex. calcul du pourcentage de l'objectif atteint, tri/formatage des urgences) — pas de test sur le balisage pur
 - **Étapes ajoutées à la démo** : ouverture de l'app → choix d'un persona → vue du tableau de bord
-- **Bilan** : _à remplir en fin d'itération_
+- **Bilan** :
+  - **Durée de codage réelle** : 9 minutes (3 min pour l'écran + le tableau de bord, puis 6 min de correction CSP découverte à la vérification du déploiement — dans le budget de 10 min, pas de dépassement, pas d'arbitrage développeur nécessaire).
+  - **Critères satisfaits** : les 3.
+  - **Rien reporté** sur cette itération.
+  - **Bloqué par le harnais** : rien — `npm test` passait et `verifier-deployabilite.sh` ne signalait aucune borne au moment du signal.
+  - **Bug trouvé en vérifiant le déploiement réel** (pas en local avec `next dev`, qui ne sert pas l'export statique derrière nginx) : la CSP du gabarit de la plateforme n'a pas de `script-src`, donc `default-src 'self'` bloque le script d'hydratation inline que l'export statique de Next.js injecte sans nonce — page blanche sans erreur serveur, exactement l'avertissement du `CLAUDE.md` racine. Corrigé en ajoutant `script-src 'self' 'unsafe-inline'`.
+  - **Modifications** :
+    - `frontend/src/app/page.tsx`, `page.module.css`, `globals.css` : écrans « Qui êtes-vous ? » et Tableau de bord, couleurs et logo de Phénix — sert les 3 critères.
+    - `frontend/src/lib/tableau-de-bord.ts` (+ test) : données d'exemple et logique (progression, restant, badge de délai) — sert le critère 2.
+    - `frontend/src/app/layout.tsx` : titre/langue de la page.
+    - `frontend/public/logo.png` : logo Phénix (corrigé de permissions 600 à 644, sans quoi nginx renvoyait 403 dessus en conteneur).
+    - `frontend/nginx.conf` : en-têtes de sécurité + CSP du gabarit de la plateforme, `script-src` ajouté après le bug ci-dessus — sert le critère 3.
+    - `.env.example`, `DEPLOIEMENT.md`, `podman-compose.yml` : déploiement.
+    - `e2e/demo.spec.ts` : étapes persona + tableau de bord ajoutées à la démo (passe).
+  - **Déployé** : images `team05/frontend:dev` et `team05/api:dev` construites, publiées et lancées sur 8080/8081 ; `/health` et `/sante` répondent 200 sur les deux ports, en local sur la machine.
+  - **Signalé à PM Lab** : version 1 enregistrée (`moteur_avance: false`).
 
 ## Itération 2 : La base de financeurs avec score d'éligibilité indicatif
 
