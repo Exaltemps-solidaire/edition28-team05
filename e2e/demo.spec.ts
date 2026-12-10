@@ -27,4 +27,26 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByText("Score d'éligibilité Phénix")).toBeVisible();
     await expect(page.getByText("85 %")).toBeVisible();
   });
+
+  await test.step("Je consulte mes dossiers et change le statut de celui du FDVA", async () => {
+    await page.getByRole("button", { name: "← Base de financeurs" }).click();
+    await page.getByRole("button", { name: "← Tableau de bord" }).click();
+    await page.getByRole("button", { name: "🗂️ Mes dossiers" }).click();
+    await page.getByRole("button", { name: /FDVA – Fonctionnement/ }).click();
+    await page.getByRole("button", { name: "Dossier envoyé" }).click();
+    await expect(page.getByRole("button", { name: "Dossier envoyé" })).toHaveClass(/statutChoixBtnActif/);
+  });
+
+  await test.step("Je consulte le calendrier, mon association et mes documents", async () => {
+    await page.getByRole("button", { name: "← Mes dossiers" }).click();
+    await page.getByRole("button", { name: "← Tableau de bord" }).click();
+    await page.getByRole("button", { name: "📅 Calendrier" }).click();
+    await expect(page.getByText("Calendrier des échéances")).toBeVisible();
+    await page.getByRole("button", { name: "← Tableau de bord" }).click();
+    await page.getByRole("button", { name: "🏛️ Mon association" }).click();
+    await expect(page.getByText("Fiche identité Phénix")).toBeVisible();
+    await page.getByRole("button", { name: "← Tableau de bord" }).click();
+    await page.getByRole("button", { name: "📂 Mes documents" }).click();
+    await expect(page.getByText("Documents tronc commun")).toBeVisible();
+  });
 });

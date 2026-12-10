@@ -402,3 +402,211 @@
   font-weight: 700;
   color: var(--vert);
 }
+
+.statutTabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.statutTab {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1.5px solid var(--gris-bord);
+  background: var(--fond);
+  color: #666;
+  cursor: pointer;
+}
+
+.statutTabActive {
+  border-color: var(--rouge);
+  color: var(--rouge);
+  background: var(--gris-clair);
+}
+
+.dossierItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--fond);
+  border: 1.5px solid var(--gris-bord);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.dossierHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.dossierNom {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--encre);
+}
+
+.statutPill {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  background: var(--gris-clair);
+  color: #666;
+}
+
+.statutEnCours {
+  background: var(--ambre-clair);
+  color: var(--ambre);
+}
+
+.statutValide {
+  background: var(--vert-clair);
+  color: var(--vert);
+}
+
+.statutRefuse {
+  background: #feecec;
+  color: #c62828;
+}
+
+.dossierMeta {
+  font-size: 12px;
+  color: #666;
+}
+
+.statutChoix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.statutChoixBtn {
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--gris-bord);
+  background: var(--fond);
+  cursor: pointer;
+  color: #666;
+}
+
+.statutChoixBtnActif {
+  border-color: var(--rouge);
+  color: var(--rouge);
+  font-weight: 700;
+}
+
+.retroRow {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.retroRow:not(:last-child) {
+  border-bottom: 1px solid var(--gris-bord);
+}
+
+.retroDate {
+  flex-shrink: 0;
+  width: 56px;
+  color: #666;
+  font-size: 12px;
+}
+
+.retroFait {
+  text-decoration: line-through;
+  color: #aaa;
+}
+
+.eventItem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gris-bord);
+}
+
+.eventItem:last-child {
+  border-bottom: none;
+}
+
+.eventDate {
+  flex-shrink: 0;
+  width: 56px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--rouge);
+}
+
+.eventNom {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--encre);
+}
+
+.eventMeta {
+  font-size: 12px;
+  color: #666;
+}
+
+.ficheAssoField {
+  margin-bottom: 10px;
+}
+
+.docthequeItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gris-bord);
+}
+
+.docthequeItem:last-child {
+  border-bottom: none;
+}
+
+.docthequeInfo {
+  flex: 1;
+}
+
+.docthequeNom {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--encre);
+}
+
+.docthequeMeta {
+  font-size: 11px;
+  color: #666;
+  margin-top: 2px;
+}
+
+.navGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.navCard {
+  background: var(--fond);
+  border: 1.5px solid var(--gris-bord);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--encre);
+}

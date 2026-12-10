@@ -3,6 +3,14 @@
 import { useState } from "react";
 import styles from "./page.module.css";
 import {
+  DOSSIERS_EXEMPLE,
+  filtrerParStatut,
+  libelleStatut,
+  STATUTS,
+  type Dossier,
+  type StatutDossier,
+} from "../lib/dossiers";
+import {
   AVERTISSEMENT_SOURCE,
   FINANCEURS,
   libelleNiveau,
@@ -20,11 +28,24 @@ import {
   type Persona,
 } from "../lib/tableau-de-bord";
 
-type Ecran = { nom: "dashboard" } | { nom: "financeurs" } | { nom: "fiche"; id: string };
+type Ecran =
+  | { nom: "dashboard" }
+  | { nom: "financeurs" }
+  | { nom: "fiche"; id: string }
+  | { nom: "dossiers" }
+  | { nom: "dossier"; id: string }
+  | { nom: "calendrier" }
+  | { nom: "identite" }
+  | { nom: "documents" };
 
 export default function Home() {
   const [persona, setPersona] = useState<Persona | null>(null);
   const [ecran, setEcran] = useState<Ecran>({ nom: "dashboard" });
+  const [dossiers, setDossiers] = useState<Dossier[]>(DOSSIERS_EXEMPLE);
+
+  const changerStatut = (id: string, statut: StatutDossier) => {
+    setDossiers((ds) => ds.map((d) => (d.id === id ? { ...d, statut } : d)));
+  };
 
   return (
     <div className={styles.phoneWrap}>
@@ -47,14 +68,34 @@ export default function Home() {
       {!persona ? (
         <QuiEtesVous onChoisir={setPersona} />
       ) : ecran.nom === "dashboard" ? (
-        <TableauDeBord persona={persona} onVoirFinanceurs={() => setEcran({ nom: "financeurs" })} />
+        <TableauDeBord persona={persona} onNaviguer={setEcran} />
       ) : ecran.nom === "financeurs" ? (
         <BaseDeFinanceurs
           onRetour={() => setEcran({ nom: "dashboard" })}
           onChoisir={(id) => setEcran({ nom: "fiche", id })}
         />
-      ) : (
+      ) : ecran.nom === "fiche" ? (
         <FicheFinanceur id={ecran.id} onRetour={() => setEcran({ nom: "financeurs" })} />
+      ) : ecran.nom === "dossiers" ? (
+        <SuiviDesDossiers
+          dossiers={dossiers}
+          onRetour={() => setEcran({ nom: "dashboard" })}
+          onChoisir={(id) => setEcran({ nom: "dossier", id })}
+        />
+      ) : ecran.nom === "dossier" ? (
+        <FicheDossier
+          id={ecran.id}
+          dossiers={dossiers}
+          onChangerStatut={changerStatut}
+          onRetour={() => setEcran({ nom: "dossiers" })}
+          onVoirFinanceur={(financeurId) => setEcran({ nom: "fiche", id: financeurId })}
+        />
+      ) : ecran.nom === "calendrier" ? (
+        <Calendrier dossiers={dossiers} onRetour={() => setEcran({ nom: "dashboard" })} />
+      ) : ecran.nom === "identite" ? (
+        <FicheIdentite onRetour={() => setEcran({ nom: "dashboard" })} />
+      ) : (
+        <MesDocuments onRetour={() => setEcran({ nom: "dashboard" })} />
       )}
     </div>
   );
@@ -79,10 +120,10 @@ function QuiEtesVous({ onChoisir }: { onChoisir: (p: Persona) => void }) {
 
 function TableauDeBord({
   persona,
-  onVoirFinanceurs,
+  onNaviguer,
 }: {
   persona: Persona;
-  onVoirFinanceurs: () => void;
+  onNaviguer: (e: Ecran) => void;
 }) {
   const { objectifAnnuel, montantAtteint, dossiersEnCours, urgences, actions, financeursEligibles } =
     DONNEES_EXEMPLE;
@@ -162,9 +203,24 @@ function TableauDeBord({
         ))}
       </div>
 
-      <button className={styles.lienFinanceurs} onClick={onVoirFinanceurs}>
+      <button className={styles.lienFinanceurs} onClick={() => onNaviguer({ nom: "financeurs" })}>
         Voir la base de financeurs →
       </button>
+
+      <div className={styles.navGrid}>
+        <button className={styles.navCard} onClick={() => onNaviguer({ nom: "dossiers" })}>
+          🗂️ Mes dossiers
+        </button>
+        <button className={styles.navCard} onClick={() => onNaviguer({ nom: "calendrier" })}>
+          📅 Calendrier
+        </button>
+        <button className={styles.navCard} onClick={() => onNaviguer({ nom: "identite" })}>
+          🏛️ Mon association
+        </button>
+        <button className={styles.navCard} onClick={() => onNaviguer({ nom: "documents" })}>
+          📂 Mes documents
+        </button>
+      </div>
     </div>
   );
 }
@@ -271,6 +327,280 @@ function FicheFinanceur({ id, onRetour }: { id: string; onRetour: () => void }) 
             <span className={styles.docNom}>{d.nom}</span>
             <span className={d.disponible ? styles.docOk : styles.docManque}>
               {d.disponible ? "✓ Disponible" : "⚠ À finaliser"}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function pillStatut(statut: StatutDossier): string {
+  if (statut === "en-cours") return styles.statutEnCours;
+  if (statut === "valide") return styles.statutValide;
+  if (statut === "refuse") return styles.statutRefuse;
+  return styles.statutPill;
+}
+
+function SuiviDesDossiers({
+  dossiers,
+  onRetour,
+  onChoisir,
+}: {
+  dossiers: Dossier[];
+  onRetour: () => void;
+  onChoisir: (id: string) => void;
+}) {
+  const [filtre, setFiltre] = useState<StatutDossier | "tous">("tous");
+  const visibles = filtrerParStatut(dossiers, filtre);
+
+  return (
+    <div className={styles.content}>
+      <button className={styles.retour} onClick={onRetour}>
+        ← Tableau de bord
+      </button>
+      <h1 className={styles.titreEcran}>Suivi des dossiers</h1>
+
+      <div className={styles.statutTabs}>
+        <button
+          className={`${styles.statutTab} ${filtre === "tous" ? styles.statutTabActive : ""}`}
+          onClick={() => setFiltre("tous")}
+        >
+          Tous ({dossiers.length})
+        </button>
+        {STATUTS.map((s) => (
+          <button
+            key={s.id}
+            className={`${styles.statutTab} ${filtre === s.id ? styles.statutTabActive : ""}`}
+            onClick={() => setFiltre(s.id)}
+          >
+            {s.libelle} ({dossiers.filter((d) => d.statut === s.id).length})
+          </button>
+        ))}
+      </div>
+
+      {visibles.map((d) => (
+        <button key={d.id} className={styles.dossierItem} onClick={() => onChoisir(d.id)}>
+          <div className={styles.dossierHeader}>
+            <span className={styles.dossierNom}>{d.nom}</span>
+            <span className={`${styles.statutPill} ${pillStatut(d.statut)}`}>{libelleStatut(d.statut)}</span>
+          </div>
+          <div className={styles.dossierMeta}>📅 {d.echeance}</div>
+          <div className={styles.dossierMeta}>{d.montant}</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function FicheDossier({
+  id,
+  dossiers,
+  onChangerStatut,
+  onRetour,
+  onVoirFinanceur,
+}: {
+  id: string;
+  dossiers: Dossier[];
+  onChangerStatut: (id: string, statut: StatutDossier) => void;
+  onRetour: () => void;
+  onVoirFinanceur: (financeurId: string) => void;
+}) {
+  const d = dossiers.find((x) => x.id === id);
+
+  if (!d) {
+    return (
+      <div className={styles.content}>
+        <button className={styles.retour} onClick={onRetour}>
+          ← Mes dossiers
+        </button>
+        <p>Dossier introuvable.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.content}>
+      <button className={styles.retour} onClick={onRetour}>
+        ← Mes dossiers
+      </button>
+      <h1 className={styles.titreEcran}>{d.nom}</h1>
+      <div className={styles.alertPill}>📅 {d.echeance}</div>
+
+      <div className={styles.card}>
+        <div className={styles.cardTitle}>📌 Statut du dossier</div>
+        <div className={styles.statutChoix}>
+          {STATUTS.map((s) => (
+            <button
+              key={s.id}
+              className={`${styles.statutChoixBtn} ${
+                d.statut === s.id ? styles.statutChoixBtnActif : ""
+              }`}
+              onClick={() => onChangerStatut(d.id, s.id)}
+            >
+              {s.libelle}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {d.retroplanning.length > 0 && (
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>📅 Rétroplanning</div>
+          {d.retroplanning.map((e) => (
+            <div className={styles.retroRow} key={e.tache}>
+              <span className={styles.retroDate}>{e.date}</span>
+              <span className={e.fait ? styles.retroFait : undefined}>{e.tache}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {d.documents.length > 0 && (
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>📋 Documents du dossier</div>
+          {d.documents.map((doc) => (
+            <div className={styles.docRow} key={doc.nom}>
+              <span className={styles.docNom}>{doc.nom}</span>
+              <span className={doc.disponible ? styles.docOk : styles.docManque}>
+                {doc.disponible ? "✓ Prêt" : "⚠ À finaliser"}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {d.notes && (
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>💬 Notes de la trésorière</div>
+          <div className={styles.ficheValue}>{d.notes}</div>
+        </div>
+      )}
+
+      {d.financeurId && (
+        <button className={styles.lienFinanceurs} onClick={() => onVoirFinanceur(d.financeurId!)}>
+          Voir la fiche du financeur
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Calendrier({ dossiers, onRetour }: { dossiers: Dossier[]; onRetour: () => void }) {
+  const aVenir = dossiers.filter((d) => d.statut !== "valide" && d.statut !== "refuse");
+
+  return (
+    <div className={styles.content}>
+      <button className={styles.retour} onClick={onRetour}>
+        ← Tableau de bord
+      </button>
+      <h1 className={styles.titreEcran}>Calendrier des échéances</h1>
+
+      <div className={styles.card}>
+        <div className={styles.cardTitle}>Prochaines échéances</div>
+        {aVenir.map((d) => (
+          <div className={styles.eventItem} key={d.id}>
+            <span className={styles.eventDate}>{d.echeance.split("·")[0].trim().slice(0, 9)}</span>
+            <div>
+              <div className={styles.eventNom}>{d.nom}</div>
+              <div className={styles.eventMeta}>
+                {d.montant} · {libelleStatut(d.statut)}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FicheIdentite({ onRetour }: { onRetour: () => void }) {
+  return (
+    <div className={styles.content}>
+      <button className={styles.retour} onClick={onRetour}>
+        ← Tableau de bord
+      </button>
+      <h1 className={styles.titreEcran}>Fiche identité Phénix</h1>
+      <p>
+        Ces informations servent à calculer votre score de compatibilité avec chaque financeur.
+        Modifiez-les dès qu&apos;une situation change.
+      </p>
+
+      <div className={styles.card}>
+        <div className={styles.cardTitle}>🏛️ Identité légale</div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Nom de l&apos;association</div>
+          <div className={styles.ficheValue}>Phénix</div>
+        </div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Statut juridique</div>
+          <div className={styles.ficheValue}>Association loi 1901</div>
+        </div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Année de création</div>
+          <div className={styles.ficheValue}>2017</div>
+        </div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Territoire d&apos;intervention</div>
+          <div className={styles.ficheValue}>Pays d&apos;Aix · Bouches-du-Rhône (13) · Région Sud</div>
+        </div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Affiliation fédérale</div>
+          <div className={styles.ficheValue}>FFSA – Fédération Française du Sport Adapté</div>
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        <div className={styles.cardTitle}>👥 Équipe et bénévoles</div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Salariés</div>
+          <div className={styles.ficheValue}>2 éducateurs sportifs spécialisés</div>
+        </div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Bénévoles au bureau</div>
+          <div className={styles.ficheValue}>3 (trésorière, présidente, secrétaire)</div>
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        <div className={styles.cardTitle}>🎯 Public accompagné</div>
+        <div className={styles.ficheAssoField}>
+          <div className={styles.ficheLabel}>Public cible</div>
+          <div className={styles.ficheValue}>
+            Personnes en situation de handicap mental ou atteintes de troubles psychiques · adultes
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MesDocuments({ onRetour }: { onRetour: () => void }) {
+  const documents = [
+    { nom: "Statuts de l'association", meta: "Déposés en préfecture · jan. 2023", ok: true },
+    { nom: "PV de la dernière assemblée générale", meta: "AG du 15 juin 2026", ok: true },
+    { nom: "Bilan comptable 2025 signé", meta: "Signé par la trésorière · oct. 2026", ok: true },
+    { nom: "Bilan d'activités 2025", meta: "⚠ À finaliser – requis FDVA", ok: false },
+    { nom: "Budget prévisionnel 2027", meta: "⚠ À rédiger avant mars 2027", ok: false },
+  ];
+
+  return (
+    <div className={styles.content}>
+      <button className={styles.retour} onClick={onRetour}>
+        ← Tableau de bord
+      </button>
+      <h1 className={styles.titreEcran}>Documents tronc commun</h1>
+      <p>Ces documents sont réutilisables dans la plupart des dossiers.</p>
+
+      <div className={styles.card}>
+        {documents.map((doc) => (
+          <div className={styles.docthequeItem} key={doc.nom}>
+            <div className={styles.docthequeInfo}>
+              <div className={styles.docthequeNom}>{doc.nom}</div>
+              <div className={styles.docthequeMeta}>{doc.meta}</div>
+            </div>
+            <span className={doc.ok ? styles.docOk : styles.docManque}>
+              {doc.ok ? "✓ Validé" : "⚠ À finaliser"}
             </span>
           </div>
         ))}
