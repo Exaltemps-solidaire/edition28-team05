@@ -96,9 +96,80 @@
   - **Déployé** : aucune nouvelle image nécessaire, le déploiement de l'itération 2 reste en place et vérifié.
   - **Signalé à PM Lab** : version 3 enregistrée (`moteur_avance: false`), pour que l'équipe sache que la stabilisation est faite.
 
-## À venir (hors des 90 minutes, non détaillé)
+## Nouvelle demande du développeur, 2026-12-10 (après l'itération 3)
 
-1. Calendrier des échéances.
-2. Suivi des dossiers (par statut) + Fiche dossier (rétroplanning, documents manquants).
-3. Fiche d'identité Phénix (critères servant au score d'éligibilité, modifiables).
-4. Mes documents (tronc commun des pièces réutilisables).
+Demande : les 4 écrans restants du prototype (Suivi des dossiers, Calendrier, Fiche identité Phénix,
+Mes documents), plus 5 règles de gestion sur la Fiche dossier d'un financeur :
+- RG1 : lister les raisons d'éligibilité / non-éligibilité (format liste).
+- RG2 : ajouter un statut Éligible / Non éligible, distinct du score ; éditable pour valider ou
+  invalider ce statut.
+- RG3 : afficher les interlocuteurs du financeur pour les contacter (ex. e-mail).
+- RG4 : télécharger un ZIP du dossier avec les pièces à transmettre (action manuelle, hors ligne).
+- RG5 : changer manuellement le statut du dossier (non démarré / en cours / dossier envoyé /
+  dossier validé / dossier refusé).
+
+✂️ **Ne tient pas dans une itération** : c'est 4 écrans nouveaux et une fiche dossier qui devient
+interactive sur 5 axes différents (données, statuts, contacts, export de fichiers) — bien au-delà
+d'un écran nouveau et de 5 fichiers. Décomposé en 7 itérations ci-dessous, dans l'ordre où elles
+s'enchaînent logiquement (la fiche dossier doit exister avant qu'on puisse l'enrichir).
+
+❓ **Temps restant** : à redemander avant de coder l'itération 4 — le budget de 90 minutes annoncé
+pour les itérations 1 à 3 est déjà consommé (~13 minutes de codage utilisées, mais le reste du
+budget, publication et tours de test compris, n'a pas été reconfirmé).
+
+---
+
+## Itération 4 : Suivi des dossiers, avec leur statut et leur échéance
+
+- **Dans le périmètre** : écran Suivi des dossiers reproduisant le prototype (`screen-3`) : 7 dossiers
+  d'exemple (les 6 financeurs de la base + un don d'entreprise), statut (non démarré / en cours /
+  prêt / validé), échéance et montant ; onglets de filtre par statut ; lien depuis le tableau de
+  bord et vers la fiche dossier (encore un écran de secours tant que l'itération 5 n'est pas faite).
+- **Hors périmètre** : la fiche dossier elle-même (itération 5), toute règle de gestion (itérations 6-9).
+- **Critères d'acceptation** :
+  - Étant donné la liste des dossiers, quand elle s'affiche, alors chaque dossier montre son statut, son échéance et son montant.
+  - Étant donné les onglets de filtre, quand j'en choisis un, alors seuls les dossiers de ce statut restent visibles.
+  - Étant donné le tableau de bord, quand je clique vers « Mes dossiers », alors la liste s'affiche sans erreur.
+- **Hypothèse de l'équipe couverte** : aucune nouvelle formalisée — prolonge le job-to-be-done du tableau de bord (voir où en sont les dossiers).
+- **Codage estimé** : 10 minutes
+- **Fichiers prévus** : données d'exemple des dossiers (`frontend/src/lib/dossiers.ts` + test), écran Suivi des dossiers dans `page.tsx`, styles associés (~4 fichiers)
+- **Tests unitaires prévus** : 1 à 3 Vitest sur le filtrage par statut
+- **Étapes ajoutées à la démo** : tableau de bord → suivi des dossiers
+- **Bilan** : _à remplir en fin d'itération_
+
+## Itération 5 : Fiche dossier (vue en lecture seule)
+
+- **Dans le périmètre** : écran Fiche dossier reproduisant le prototype (`screen-4`) pour un dossier choisi : statut actuel, rétroplanning, documents du dossier, notes de la trésorière ; lien vers la fiche financeur correspondante et retour vers Suivi des dossiers.
+- **Hors périmètre** : édition du statut (itération 6), raisons d'éligibilité/statut Éligible (itération 7), interlocuteurs (itération 8), export ZIP (itération 9).
+- **Critères d'acceptation** :
+  - Étant donné un dossier choisi dans la liste, quand sa fiche s'ouvre, alors on y voit son statut, son rétroplanning, ses documents et ses notes.
+  - Étant donné la fiche dossier, quand je clique sur « Voir la fiche du financeur », alors j'arrive sur la bonne fiche financeur.
+- **Hypothèse de l'équipe couverte** : « la trésorière sait quoi faire ensuite sur un dossier sans rouvrir tout le classeur ».
+- **Codage estimé** : 10 minutes
+- **Fichiers prévus** : extension de `dossiers.ts` (rétroplanning, documents, notes par dossier), écran Fiche dossier dans `page.tsx`, styles (~3 fichiers)
+- **Tests unitaires prévus** : aucun nouveau si c'est du balisage pur ; sinon 1 sur un éventuel calcul de retard du rétroplanning
+- **Étapes ajoutées à la démo** : suivi des dossiers → fiche d'un dossier
+- **Bilan** : _à remplir en fin d'itération_
+
+## Itération 6 : RG5 — changer le statut du dossier manuellement
+
+- **Dans le périmètre** : sur la fiche dossier, un contrôle pour choisir le statut parmi les 5 valeurs demandées (non démarré / en cours / dossier envoyé / dossier validé / dossier refusé — remplace les 4 statuts du prototype par les 5 de la RG) ; le changement se reflète immédiatement dans la fiche et dans la liste Suivi des dossiers.
+- **Hors périmètre** : persistance côté serveur (l'état reste en mémoire du navigateur pour cette itération, comme le reste des données d'exemple) ; toute autre RG.
+- **Critères d'acceptation** :
+  - Étant donné la fiche dossier, quand je choisis un nouveau statut parmi les 5, alors il est affiché comme statut actuel.
+  - Étant donné un statut changé, quand je reviens à Suivi des dossiers, alors le nouveau statut y apparaît.
+- **Hypothèse de l'équipe couverte** : RG5.
+- **Codage estimé** : 8 minutes
+- **Fichiers prévus** : état des dossiers remonté dans `page.tsx` (ou un petit contexte), contrôle de statut sur la fiche, mise à jour du composant Suivi des dossiers (~3 fichiers)
+- **Tests unitaires prévus** : 1 sur la validation des 5 valeurs de statut possibles
+- **Étapes ajoutées à la démo** : changer le statut d'un dossier et vérifier qu'il se reflète dans la liste
+- **Bilan** : _à remplir en fin d'itération_
+
+## À venir (détaillé au fil de l'eau)
+
+7. **RG1 + RG2** — Fiche dossier : liste des raisons d'éligibilité/non-éligibilité, statut Éligible/Non éligible distinct du score, éditable pour le valider ou l'invalider manuellement.
+8. **RG3** — Fiche dossier : interlocuteurs du financeur (nom, rôle, e-mail) pour prise de contact.
+9. **RG4** — Fiche dossier : téléchargement d'un ZIP des pièces du dossier (génération côté client à partir des documents d'exemple, action manuelle ensuite pour l'envoi réel).
+10. Calendrier des échéances (mini-calendrier mensuel + liste des échéances, `screen-5`).
+11. Fiche d'identité Phénix (critères servant au score d'éligibilité ; lecture seule dans un premier temps, édition dans une itération séparée vu le risque de recalcul des scores).
+12. Mes documents (tronc commun des pièces réutilisables, `screen-7`, avec validation/modification).
