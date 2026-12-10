@@ -132,3 +132,28 @@ export function libelleNiveau(niveau: NiveauScore): string {
 export function trouverFinanceur(id: string): Financeur | undefined {
   return FINANCEURS.find((f) => f.id === id);
 }
+
+export type EligibiliteManuelle = "oui" | "non" | null;
+
+export function libelleEligibilite(eligibilite: EligibiliteManuelle): string {
+  if (eligibilite === "oui") return "Éligible";
+  if (eligibilite === "non") return "Non éligible";
+  return "Non défini";
+}
+
+export type Typologie = "Public" | "Fondation" | "Mécénat";
+
+export function typologieDe(f: Financeur): Typologie | null {
+  if (f.typologie.startsWith("Public")) return "Public";
+  if (f.typologie.startsWith("Fondation")) return "Fondation";
+  if (f.typologie.startsWith("Mécénat")) return "Mécénat";
+  return null;
+}
+
+export type Tri = "score-desc" | "nom-asc";
+
+export function trierFinanceurs(financeurs: Financeur[], tri: Tri): Financeur[] {
+  const copie = [...financeurs];
+  if (tri === "nom-asc") return copie.sort((a, b) => a.nom.localeCompare(b.nom));
+  return copie.sort((a, b) => b.score - a.score);
+}

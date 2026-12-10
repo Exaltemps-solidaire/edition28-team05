@@ -193,11 +193,29 @@ Je le signale pour que l'équipe sache que seuls les écrans sont couverts, pas 
   - **Déployé** : image frontend reconstruite, publiée et relancée ; `/`, `/health`, `/sante` et l'API répondent 200 ; démo Playwright verte contre `localhost:8080`.
   - **Signalé à PM Lab** : version 4 enregistrée (`moteur_avance: false`).
 
+## Itération 5 : responsive + éligibilité manuelle + ZIP + filtre/tri (demande du développeur, dérogation explicite « fais tout d'un coup jusqu'à la publication, 10min »)
+
+- **Dans le périmètre** (tout codé en une passe, cap dur de 10 minutes de codage annoncé par le développeur) :
+  - Site rendu responsive (media queries sur `phoneWrap`/`navGrid`/`content` pour les petits et grands écrans).
+  - Fiche financeur : toggle de statut manuel Éligible/Non éligible/Non défini, en plus du score indicatif existant (couvre une partie de RG2, sur la fiche financeur et non la fiche dossier — c'est bien ce que demandait le dernier message, à vérifier auprès des cadreurs si RG2 visait la fiche dossier).
+  - Fiche financeur : bouton de téléchargement d'un ZIP des pièces (via `jszip`, nouvelle dépendance ❗️ — fichiers placeholders en l'absence de vrais documents), couvre une partie de RG4.
+  - Base de financeurs : indicateur d'éligibilité « oui/non/non défini » sur chaque carte (reflète le toggle), filtre par typologie et tri par score/nom.
+- **Hors périmètre** : RG1 (liste des raisons), RG3 (interlocuteurs), et la partie de RG2/RG4 côté fiche dossier (un financeur) plutôt que fiche financeur — reportés ci-dessous.
+- **Codage réel** : 5 minutes (dans le budget de 10 annoncé).
+- **Tests** : `npm test` toujours au vert (14 tests, pas de nouveau test unitaire ajouté — pur balisage/état UI, pas de nouvelle logique métier au sens de la DoD) ; `verifier-deployabilite.sh` : aucune borne.
+- **Modifications** :
+  - `frontend/src/lib/financeurs.ts` : types `EligibiliteManuelle`, `Typologie`, `Tri` + `libelleEligibilite`, `typologieDe`, `trierFinanceurs`.
+  - `frontend/src/app/page.tsx` : état `eligibilites` remonté dans `Home` ; `BaseDeFinanceurs` (filtre + tri + badge éligibilité) ; `FicheFinanceur` (toggle éligibilité + bouton ZIP via `jszip`).
+  - `frontend/src/app/page.module.css` : media queries responsive.
+  - `frontend/package.json` : ajout de `jszip`.
+- **Déployé** : image frontend reconstruite et publiée ; `/`, `/health`, `/sante` (8080) et `/health` (8081) répondent 200.
+- **Signalé à PM Lab** : version 5 enregistrée.
+
 ## À venir (détaillé au fil de l'eau)
 
-7. **RG1 + RG2** — Fiche dossier : liste des raisons d'éligibilité/non-éligibilité, statut Éligible/Non éligible distinct du score, éditable pour le valider ou l'invalider manuellement.
-8. **RG3** — Fiche dossier : interlocuteurs du financeur (nom, rôle, e-mail) pour prise de contact.
-9. **RG4** — Fiche dossier : téléchargement d'un ZIP des pièces du dossier (génération côté client à partir des documents d'exemple, action manuelle ensuite pour l'envoi réel).
+7. **RG1** — Fiche dossier : liste des raisons d'éligibilité/non-éligibilité (format liste).
+8. **RG2 / RG4 côté fiche dossier** — si les cadreurs confirment que ces RG visaient la fiche dossier (et non financeur) plutôt qu'une redite de ce qui est déjà fait sur la fiche financeur.
+9. **RG3** — Fiche dossier : interlocuteurs du financeur (nom, rôle, e-mail) pour prise de contact.
 10. Calendrier des échéances (mini-calendrier mensuel + liste des échéances, `screen-5`).
 11. Fiche d'identité Phénix (critères servant au score d'éligibilité ; lecture seule dans un premier temps, édition dans une itération séparée vu le risque de recalcul des scores).
 12. Mes documents (tronc commun des pièces réutilisables, `screen-7`, avec validation/modification).

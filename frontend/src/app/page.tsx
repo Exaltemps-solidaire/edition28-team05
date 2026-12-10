@@ -13,10 +13,16 @@ import {
 import {
   AVERTISSEMENT_SOURCE,
   FINANCEURS,
+  libelleEligibilite,
   libelleNiveau,
   niveauScore,
+  trierFinanceurs,
   trouverFinanceur,
+  typologieDe,
+  type EligibiliteManuelle,
   type Financeur,
+  type Tri,
+  type Typologie,
 } from "../lib/financeurs";
 import {
   badgeDelai,
@@ -42,9 +48,14 @@ export default function Home() {
   const [persona, setPersona] = useState<Persona | null>(null);
   const [ecran, setEcran] = useState<Ecran>({ nom: "dashboard" });
   const [dossiers, setDossiers] = useState<Dossier[]>(DOSSIERS_EXEMPLE);
+  const [eligibilites, setEligibilites] = useState<Record<string, EligibiliteManuelle>>({});
 
   const changerStatut = (id: string, statut: StatutDossier) => {
     setDossiers((ds) => ds.map((d) => (d.id === id ? { ...d, statut } : d)));
+  };
+
+  const changerEligibilite = (id: string, eligibilite: EligibiliteManuelle) => {
+    setEligibilites((e) => ({ ...e, [id]: eligibilite }));
   };
 
   return (
@@ -71,11 +82,17 @@ export default function Home() {
         <TableauDeBord persona={persona} onNaviguer={setEcran} />
       ) : ecran.nom === "financeurs" ? (
         <BaseDeFinanceurs
+          eligibilites={eligibilites}
           onRetour={() => setEcran({ nom: "dashboard" })}
           onChoisir={(id) => setEcran({ nom: "fiche", id })}
         />
       ) : ecran.nom === "fiche" ? (
-        <FicheFinanceur id={ecran.id} onRetour={() => setEcran({ nom: "financeurs" })} />
+        <FicheFinanceur
+          id={ecran.id}
+          eligibilite={eligibilites[ecran.id] ?? null}
+          onChangerEligibilite={(e) => changerEligibilite(ecran.id, e)}
+          onRetour={() => setEcran({ nom: "financeurs" })}
+        />
       ) : ecran.nom === "dossiers" ? (
         <SuiviDesDossiers
           dossiers={dossiers}
@@ -226,12 +243,22 @@ function TableauDeBord({
 }
 
 function BaseDeFinanceurs({
+  eligibilites,
   onRetour,
   onChoisir,
 }: {
+  eligibilites: Record<string, EligibiliteManuelle>;
   onRetour: () => void;
   onChoisir: (id: string) => void;
 }) {
+  const [filtreTypologie, setFiltreTypologie] = useState<Typologie | "toutes">("toutes");
+  const [tri, setTri] = useState<Tri>("score-desc");
+
+  const visibles = trierFinanceurs(
+    FINANCEURS.filter((f) => filtreTypologie === "toutes" || typologieDe(f) === filtreTypologie),
+    tri,
+  );
+
   return (
     <div className={styles.content}>
       <button className={styles.retour} onClick={onRetour}>
@@ -240,8 +267,35 @@ function BaseDeFinanceurs({
       <h1 className={styles.titreEcran}>Base de financeurs</h1>
       <div className={styles.alertPill}>⚠️ {AVERTISSEMENT_SOURCE}</div>
 
-      {FINANCEURS.map((f) => {
+      <div className={styles.statutTabs}>
+        {(["toutes", "Public", "Fondation", "Mécénat"] as const).map((t) => (
+          <button
+            key={t}
+            className={`${styles.statutTab} ${filtreTypologie === t ? styles.statutTabActive : ""}`}
+            onClick={() => setFiltreTypologie(t)}
+          >
+            {t === "toutes" ? "Toutes" : t}
+          </button>
+        ))}
+      </div>
+      <div className={styles.statutTabs}>
+        <button
+          className={`${styles.statutTab} ${tri === "score-desc" ? styles.statutTabActive : ""}`}
+          onClick={() => setTri("score-desc")}
+        >
+          Tri : score
+        </button>
+        <button
+          className={`${styles.statutTab} ${tri === "nom-asc" ? styles.statutTabActive : ""}`}
+          onClick={() => setTri("nom-asc")}
+        >
+          Tri : nom
+        </button>
+      </div>
+
+      {visibles.map((f) => {
         const niveau = niveauScore(f.score);
+        const eligibilite = eligibilites[f.id] ?? null;
         return (
           <button key={f.id} className={styles.financeurItem} onClick={() => onChoisir(f.id)}>
             <div className={styles.financeurHeader}>
@@ -267,6 +321,13 @@ function BaseDeFinanceurs({
                   {tag}
                 </span>
               ))}
+              <span
+                className={`${styles.tag} ${
+                  eligibilite === "oui" ? styles.docOk : eligibilite === "non" ? styles.docManque : ""
+                }`}
+              >
+                Éligibilité : {libelleEligibilite(eligibilite)}
+              </span>
             </div>
           </button>
         );
@@ -275,8 +336,19 @@ function BaseDeFinanceurs({
   );
 }
 
-function FicheFinanceur({ id, onRetour }: { id: string; onRetour: () => void }) {
+function FicheFinanceur({
+  id,
+  eligibilite,
+  onChangerEligibilite,
+  onRetour,
+}: {
+  id: string;
+  eligibilite: EligibiliteManuelle;
+  onChangerEligibilite: (e: EligibiliteManuelle) => void;
+  onRetour: () => void;
+}) {
   const financeur = trouverFinanceur(id);
+  const [telechargement, setTelechargement] = useState<"idle" | "en-cours">("idle");
 
   if (!financeur) {
     return (
@@ -290,6 +362,28 @@ function FicheFinanceur({ id, onRetour }: { id: string; onRetour: () => void }) 
   }
 
   const f: Financeur = financeur;
+
+  const telechargerZip = async () => {
+    setTelechargement("en-cours");
+    const { default: JSZip } = await import("jszip");
+    const zip = new JSZip();
+    f.documents.forEach((d) => {
+      zip.file(
+        `${d.nom}.txt`,
+        d.disponible
+          ? `Pièce : ${d.nom}\nFinanceur : ${f.nom}\n(fichier d'exemple – à remplacer par le document réel)`
+          : `Pièce manquante : ${d.nom}\nÀ finaliser avant envoi.`,
+      );
+    });
+    const contenu = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(contenu);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dossier-${f.id}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setTelechargement("idle");
+  };
 
   return (
     <div className={styles.content}>
@@ -321,6 +415,27 @@ function FicheFinanceur({ id, onRetour }: { id: string; onRetour: () => void }) 
       </div>
 
       <div className={styles.card}>
+        <div className={styles.cardTitle}>✅ Statut d&apos;éligibilité</div>
+        <div className={styles.statutChoix}>
+          {(
+            [
+              ["oui", "Éligible"],
+              ["non", "Non éligible"],
+              [null, "Non défini"],
+            ] as [EligibiliteManuelle, string][]
+          ).map(([valeur, libelle]) => (
+            <button
+              key={String(valeur)}
+              className={`${styles.statutChoixBtn} ${eligibilite === valeur ? styles.statutChoixBtnActif : ""}`}
+              onClick={() => onChangerEligibilite(valeur)}
+            >
+              {libelle}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.card}>
         <div className={styles.cardTitle}>📋 Documents habituellement requis</div>
         {f.documents.map((d) => (
           <div className={styles.docRow} key={d.nom}>
@@ -330,6 +445,9 @@ function FicheFinanceur({ id, onRetour }: { id: string; onRetour: () => void }) 
             </span>
           </div>
         ))}
+        <button className={styles.lienFinanceurs} onClick={telechargerZip} disabled={telechargement === "en-cours"}>
+          {telechargement === "en-cours" ? "Préparation..." : "⬇️ Télécharger le dossier (zip)"}
+        </button>
       </div>
     </div>
   );
