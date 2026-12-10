@@ -16,4 +16,15 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByText("OBJECTIF ANNUEL 2026")).toBeVisible();
     await expect(page.getByText("Échéances urgentes")).toBeVisible();
   });
+
+  await test.step("J'ouvre la base de financeurs", async () => {
+    await page.getByRole("button", { name: "Voir la base de financeurs →" }).click();
+    await expect(page.getByText("FDVA – Fonctionnement")).toBeVisible();
+  });
+
+  await test.step("Je consulte la fiche d'un financeur", async () => {
+    await page.getByRole("button", { name: /FDVA – Fonctionnement/ }).click();
+    await expect(page.getByText("Score d'éligibilité Phénix")).toBeVisible();
+    await expect(page.getByText("85 %")).toBeVisible();
+  });
 });

@@ -62,7 +62,18 @@
 - **Fichiers prévus** : route/écran Base de financeurs, route/écran Fiche financeur, données d'exemple des financeurs, un petit composant score/badge, lien de navigation (~5 fichiers)
 - **Tests unitaires prévus** : 1 à 3 Vitest sur le calcul du score indicatif et le format de l'avertissement
 - **Étapes ajoutées à la démo** : tableau de bord → base de financeurs → fiche d'un financeur
-- **Bilan** : _à remplir en fin d'itération_
+- **Bilan** :
+  - **Durée de codage réelle** : 4 minutes (dans le budget, pas de dépassement).
+  - **Critères satisfaits** : les 3 — chaque financeur affiche un score indicatif et l'avertissement ; la fiche montre critères/typologie/échéance/documents ; le lien tableau de bord → base de financeurs fonctionne sans erreur (vérifié par la démo Playwright sur le conteneur déployé, pas seulement en local).
+  - **Rien reporté** sur cette itération.
+  - **Bloqué par le harnais** : rien — `npm test` (13 tests, dont 4 nouveaux sur `niveauScore`/`libelleNiveau`) et `verifier-deployabilite.sh` étaient au vert au moment du signal.
+  - **Modifications** :
+    - `frontend/src/lib/financeurs.ts` (+ test) : données d'exemple des 6 financeurs du prototype (FDVA, Ville d'Aix, Département 13, ANS-PSF, Fondation de France, FDJ) et logique de niveau de score — sert les critères 1 et 2.
+    - `frontend/src/app/page.tsx` : écrans Base de financeurs et Fiche financeur ajoutés comme nouveaux états du même composant (pas de nouvelle route : l'export statique n'a qu'une page, comme l'écran persona de l'itération 1), bouton de navigation depuis le tableau de bord — sert le critère 3.
+    - `frontend/src/app/page.module.css` : styles des deux nouveaux écrans, repris de la palette Phénix.
+    - `e2e/demo.spec.ts` : étapes base de financeurs + fiche FDVA ajoutées à la démo (passe sur le conteneur déployé).
+  - **Déployé** : images reconstruites, publiées et relancées sur 8080/8081 ; `/`, `/health`, `/sante` et l'API répondent 200 ; démo Playwright verte contre `localhost:8080`.
+  - **Signalé à PM Lab** : version 2 enregistrée (`moteur_avance: false`).
 
 ## Itération 3 : Stabilisation pour le pitch
 
