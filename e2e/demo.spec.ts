@@ -6,4 +6,14 @@ test("Démo : le cas passant", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("body")).toBeVisible();
   });
+
+  await test.step("Je choisis mon rôle : la trésorière", async () => {
+    await expect(page.getByText("Qui êtes-vous ?")).toBeVisible();
+    await page.getByRole("button", { name: /Trésorière/ }).click();
+  });
+
+  await test.step("J'arrive sur le tableau de bord de Phénix", async () => {
+    await expect(page.getByText("OBJECTIF ANNUEL 2026")).toBeVisible();
+    await expect(page.getByText("Échéances urgentes")).toBeVisible();
+  });
 });
