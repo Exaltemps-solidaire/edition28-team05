@@ -1,0 +1,49 @@
+:root {
+  --jaune: #f5c200;
+  --orange: #f0922a;
+  --rouge: #e2652a;
+  --encre: #2b211c;
+  --fond: #ffffff;
+  --fond-sombre: #111111;
+  --gris-clair: #f7f4f2;
+  --gris-bord: #e0d8d2;
+  --vert: #2e7d32;
+  --vert-clair: #e8f5e9;
+  --ambre: #e65100;
+  --ambre-clair: #fff3e0;
+}
+
+html {
+  height: 100%;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+  color: var(--encre);
+  background: var(--gris-clair);
+  font-family: "Atkinson Hyperlegible", Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}

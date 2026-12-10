@@ -1,0 +1,71 @@
+# Plan d'itérations — Phénix (équipe H4RDXA)
+
+- **Source du plan** : proposé par l'agent (aucun plan d'itérations trouvé dans la passation — `2-idees-priorisees.md`, `5-hypotheses.md` et les arbitrages sont marqués « Pas encore produit »/« aucun vote consolidé »).
+- **Temps restant annoncé** : 90 minutes max, le 2026-12-10 (donné directement par le développeur avec sa consigne « tout en une itération, tu déploies » — vaut validation du plan ci-dessous, pas de repassage par les cadreurs vu l'urgence annoncée).
+- **Plan validé le 2026-12-10** par le développeur (directement, en remplacement du tour de validation avec les cadreurs — à signaler si l'équipe le remonte).
+- **Durée d'un tour de test PM Lab** : 15–20 minutes (dernière valeur connue).
+- **Capacité déduite** : chaque itération coûte au moins (codage ≤10 min) + publication (~5 min) + tour de test (15–20 min), soit **30 à 35 minutes au minimum**. Avec 90 minutes, la capacité réelle est **2 à 3 itérations enchaînées**, pas « tout en une fois ».
+- ✂️ **Le développeur a demandé de tout faire en une seule itération.** Refusé : ça dépasse le plafond de 10 minutes de codage, la règle « un écran nouveau au plus » et les ~5 fichiers par itération — ces règles existent pour que chaque étape reste vérifiable et publiable séparément. À la place, j'enchaîne 3 itérations courtes dans les 90 minutes, sans republier le plan à chaque fois sauf surprise, en maximisant ce qui tient dans le budget.
+- **Hors périmètre pour tout le programme** (rappel des arbitrages/« hors périmètre » de la passation) : connexion/comptes, veille automatique connectée à des sites tiers, facturation/paiement, planification des éducateurs, logistique des séjours, listes de personnes réelles liées au handicap, fiscalité des dons, tout dépôt réel de dossier ou contact réel d'un financeur.
+- ✂️ Le programme complet des 8 écrans avec données réelles ne tient pas dans 90 minutes. Priorité à ce qui porte le scénario de démonstration : persona + tableau de bord, puis base de financeurs/fiche financeur (score indicatif), puis stabilisation pour le pitch. Calendrier, suivi des dossiers, fiche identité et mes documents restent en « À venir », probablement non atteints.
+
+---
+
+## Itération 1 : L'application s'ouvre sur le choix de persona et un tableau de bord Phénix en maquette
+
+- **Dans le périmètre** :
+  - Écran « Qui êtes-vous ? » : liste de 3 personas (la trésorière, le fondateur, le bénévole du CA), choix qui détermine l'identité active ; un bouton pour en changer à tout moment.
+  - Écran Tableau de bord, avec des données d'exemple en dur : objectif annuel (40 000 €), montant atteint, urgences du moment, actions à prendre, compteurs de dossiers par statut (non démarré / en cours / prêt / validé).
+  - Habillage aux couleurs et à la typographie de la charte Phénix (`passation/contexte/charte.md`) et logo en en-tête (`passation/contexte/logo.png`).
+  - `.env.example` et `DEPLOIEMENT.md` (le squelette `api/`/`frontend/` existe déjà, posé par l'infrastructure).
+  - Déploiement selon le contrat de déployabilité (8080 front / 8081 API, `/health` et `/sante`).
+- **Hors périmètre** : tout autre écran du scénario ; toute donnée réelle ou API métier (les chiffres du tableau de bord restent en dur dans le frontend) ; score d'éligibilité.
+- **Critères d'acceptation** :
+  - Étant donné l'application ouverte, quand elle charge, alors l'écran « Qui êtes-vous ? » propose les 3 personas et permet d'en choisir un.
+  - Étant donné un persona choisi, quand on arrive sur le tableau de bord, alors on y voit l'objectif annuel, le montant atteint, les urgences/actions et les compteurs par statut, aux couleurs et avec le logo de Phénix.
+  - Étant donné l'application déployée, quand on appelle `/health` et `/sante` sur le port 8080, alors ils répondent 200.
+- **Hypothèse de l'équipe couverte** : aucune hypothèse formelle n'est listée dans la passation (section vide) ; cette itération répond au job-to-be-done « la trésorière sait en un coup d'œil ce qu'elle doit faire ».
+- **Codage estimé** : 10 minutes (plafond — pose du squelette visuel + deux écrans + charte)
+- **Fichiers prévus** : `frontend/src/app/page.tsx` (ou nouvelle route persona), un composant Tableau de bord, un fichier de données d'exemple, les couleurs de la charte dans `globals.css`, le logo, `.env.example`, `DEPLOIEMENT.md` (légèrement au-delà de 5, justifié par les deux livrables documentaires propres à l'itération 1)
+- **Tests unitaires prévus** : 1 à 3 Vitest sur la logique du tableau de bord (ex. calcul du pourcentage de l'objectif atteint, tri/formatage des urgences) — pas de test sur le balisage pur
+- **Étapes ajoutées à la démo** : ouverture de l'app → choix d'un persona → vue du tableau de bord
+- **Bilan** : _à remplir en fin d'itération_
+
+## Itération 2 : La base de financeurs avec score d'éligibilité indicatif
+
+- **Dans le périmètre** :
+  - Écran Base de financeurs : liste des financeurs d'exemple (FDVA, Ville d'Aix, Département 13, ANS-PSF, FDJ 5 k€, mécénat 10 k€), chacun avec un score d'éligibilité indicatif et l'avertissement systématique « à vérifier sur la source officielle ».
+  - Écran Fiche financeur : critères, typologie de financement, échéance connue, documents habituellement demandés — en lecture seule, données d'exemple.
+  - Un lien depuis le tableau de bord vers la base de financeurs.
+- **Hors périmètre** : calcul réel du score (une règle simple en dur suffit) ; modification des critères de Phénix (c'est l'écran Fiche identité, pas celui-ci) ; tout autre écran.
+- **Critères d'acceptation** :
+  - Étant donné la base de financeurs, quand elle s'affiche, alors chaque financeur montre un score indicatif et l'avertissement « à vérifier sur la source officielle ».
+  - Étant donné un financeur choisi, quand on ouvre sa fiche, alors on voit ses critères, sa typologie, son échéance et les documents demandés.
+  - Étant donné le tableau de bord, quand on clique vers la base de financeurs, alors elle s'affiche sans erreur.
+- **Hypothèse de l'équipe couverte** : « la trésorière identifie en moins de deux minutes si Phénix entre dans les critères d'un financeur, sans lire tout le dossier » (plan de livraison de l'équipe, étape 3).
+- **Codage estimé** : 10 minutes (plafond)
+- **Fichiers prévus** : route/écran Base de financeurs, route/écran Fiche financeur, données d'exemple des financeurs, un petit composant score/badge, lien de navigation (~5 fichiers)
+- **Tests unitaires prévus** : 1 à 3 Vitest sur le calcul du score indicatif et le format de l'avertissement
+- **Étapes ajoutées à la démo** : tableau de bord → base de financeurs → fiche d'un financeur
+- **Bilan** : _à remplir en fin d'itération_
+
+## Itération 3 : Stabilisation pour le pitch
+
+- **Dans le périmètre** : correction des retours du tour de test des itérations 1 et 2, vérification finale de `/health`/`/sante` en ligne, petits ajustements visuels (accessibilité AA, logo, couleurs) si le temps le permet. Pas de nouvel écran.
+- **Hors périmètre** : toute nouvelle fonctionnalité (Calendrier, Suivi des dossiers, Fiche identité, Mes documents restent non traités).
+- **Critères d'acceptation** :
+  - Étant donné les retours du tour de test précédent, quand les corrections sont faites, alors elles sont republiées.
+  - Étant donné l'application en ligne, quand on vérifie `/health` et `/sante` sur l'URL publique, alors ils répondent 200 avec le bon corps.
+- **Hypothèse de l'équipe couverte** : aucune nouvelle — consolide celles des itérations 1 et 2.
+- **Codage estimé** : 5 minutes ou moins (corrections ciblées seulement)
+- **Fichiers prévus** : ceux que les retours du tour de test désignent
+- **Tests unitaires prévus** : aucun nouveau, sauf si une correction touche à de la logique métier
+- **Étapes ajoutées à la démo** : aucune (stabilisation des étapes existantes)
+- **Bilan** : _à remplir en fin d'itération_
+
+## À venir (hors des 90 minutes, non détaillé)
+
+1. Calendrier des échéances.
+2. Suivi des dossiers (par statut) + Fiche dossier (rétroplanning, documents manquants).
+3. Fiche d'identité Phénix (critères servant au score d'éligibilité, modifiables).
+4. Mes documents (tronc commun des pièces réutilisables).
